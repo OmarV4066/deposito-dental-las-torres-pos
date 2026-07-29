@@ -1,0 +1,125 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum UserRole {
+  ADMIN
+  SELLER
+}
+
+enum SaleStatus {
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         UserRole @default(SELLER)
+  imageUrl     String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sessions UserSession[]
+  sales    Sale[]        @relation("SellerSales")
+  saleRequests SaleRequest[] @relation("SellerSaleRequests")
+
+  @@index([role])
+  @@index([isActive])
+}
+
+model UserSession {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@index([revokedAt])
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  sku         String   @unique
+  barcode     String?
+  category    String?
+  unit        String
+  salePrice   Float
+  costPrice   Float?
+  stock       Int      @default(0)
+  minStock    Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  saleItems SaleItem[]
+
+  @@index([name])
+  @@index([category])
+  @@index([isActive])
+  @@index([stock])
+}
+
+model Sale {
+  id         String     @id @default(cuid())
+  folio      String     @unique
+  sellerId   String
+  seller     User       @relation("SellerSales", fields: [sellerId], references: [id])
+  total      Float
+  amountPaid Float
+  change     Float
+  status     SaleStatus @default(COMPLETED)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  items SaleItem[]
+  request SaleRequest?
+
+  @@index([sellerId])
+  @@index([createdAt])
+  @@index([status])
+}
+
+model SaleRequest {
+  id         String   @id @default(cuid())
+  requestKey String  @unique
+  sellerId   String
+  seller     User    @relation("SellerSaleRequests", fields: [sellerId], references: [id], onDelete: Cascade)
+  saleId     String? @unique
+  sale       Sale?   @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([sellerId])
+  @@index([saleId])
+}
+
+model SaleItem {
+  id          String   @id @default(cuid())
+  saleId      String
+  sale        Sale     @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id])
+  productName String
+  quantity    Int
+  unitPrice   Float
+  subtotal    Float
+  createdAt   DateTime @default(now())
+
+  @@index([saleId])
+  @@index([productId])
+}

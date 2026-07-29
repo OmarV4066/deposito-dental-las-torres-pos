@@ -1,0 +1,33 @@
+# Dependencies and Next.js output
+node_modules/
+.next/
+out/
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# SQLite databases and journals
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# Generated clients and runtime data
+generated/
+storage/users/*
+!storage/users/.gitkeep
+public/uploads/users/**
+!public/uploads/users/.gitkeep
+
+# Local tooling
+.DS_Store
+*.log
+npm-debug.log*
+coverage/
+.idea/
+.vscode/
+
+# Internal document-generation source; final manuals live in docs/
+scripts/generate-manuals.py

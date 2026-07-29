@@ -1,0 +1,34 @@
+name: Reporte de error
+description: Informar un comportamiento reproducible sin incluir datos sensibles.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: No incluya contraseñas, bases de datos, respaldos ni fotografías.
+  - type: input
+    id: version
+    attributes:
+      label: Versión o commit
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Descripción
+      description: Indique qué ocurrió y qué esperaba.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducir
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Entorno
+      description: Sistema operativo, Docker o Node.js y navegador.
+    validations:
+      required: true

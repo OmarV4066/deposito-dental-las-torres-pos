@@ -1,0 +1,67 @@
+services:
+  deposito-dental-pos:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: sistemaventasdepositodental-deposito-dental-pos:latest
+    container_name: deposito-dental-las-torres-pos
+
+    restart: unless-stopped
+
+    ports:
+      - "${APP_PORT:-3000}:3000"
+
+    environment:
+      NODE_ENV: "production"
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+
+      # Base de datos SQLite dentro del volumen persistente
+      DATABASE_URL: "file:/app/data/dev.db"
+      UPLOADS_DIR: "/app/public/uploads/users"
+
+      # Usuario administrador inicial
+      ADMIN_NAME: "${ADMIN_NAME:-Administrador Las Torres}"
+      ADMIN_EMAIL: "${ADMIN_EMAIL:-admin@lastorres.local}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-Admin123*}"
+
+      # En local debe ir false.
+      # En HTTPS / dominio real debe cambiarse a true.
+      SESSION_COOKIE_SECURE: "${SESSION_COOKIE_SECURE:-false}"
+
+      # Zona horaria usada en historicos y documentos PDF/CSV
+      TZ: "${TZ:-America/Mazatlan}"
+
+    volumes:
+      # Persistencia de SQLite
+      - deposito_dental_data:/app/data
+
+      # Persistencia de fotos/uploads de usuarios
+      - deposito_dental_uploads:/app/public/uploads/users
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "node -e \"fetch('http://127.0.0.1:3000').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+    networks:
+      - deposito_dental_network
+
+volumes:
+  deposito_dental_data:
+    name: sistemaventasdepositodental_deposito_dental_data
+
+  deposito_dental_uploads:
+    name: sistemaventasdepositodental_deposito_dental_uploads
+
+networks:
+  deposito_dental_network:
+    name: sistemaventasdepositodental_network
+    driver: bridge
