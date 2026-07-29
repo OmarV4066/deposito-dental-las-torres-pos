@@ -6,6 +6,11 @@
 
 Sistema local de punto de venta, inventario y administración para Depósito Dental Las Torres. Está construido con Next.js 16, React 19, TypeScript, Tailwind CSS, Prisma y SQLite. No requiere servicios externos obligatorios para operar.
 
+## Repositorios oficiales
+
+- [GitHub](https://github.com/OmarV4066/deposito-dental-las-torres-pos): repositorio público principal.
+- [Gitea](http://192.168.0.131:3001/OmarValdez/deposito-dental-las-torres-pos): espejo público en la instancia local de Gitea.
+
 ## Funcionalidades
 
 - Autenticación local con sesiones revocables y contraseñas derivadas con `scrypt`.
